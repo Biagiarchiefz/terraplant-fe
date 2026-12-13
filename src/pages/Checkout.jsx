@@ -37,9 +37,36 @@ const Checkout = () => {
     e.preventDefault();
     try {
       const response = await checkout(formData);
-      if (response.status == 200) {
-        await alertSucces("Pembayaran Berhasil");
-        navigate("/order-list");
+      if (response.status === 200) {
+        const { paymentToken, redirectUrl } = response.data;
+
+        // Trigger Midtrans Snap popup
+        if (window.snap) {
+          window.snap.pay(paymentToken, {
+            onSuccess: async function (result) {
+              console.log("Payment success:", result);
+              await alertSucces("Pembayaran Berhasil");
+              navigate("/order-list");
+            },
+            onPending: async function (result) {
+              console.log("Payment pending:", result);
+              await alertSucces("Pembayaran sedang diproses");
+              navigate("/order-list");
+            },
+            onError: async function (result) {
+              console.log("Payment error:", result);
+              await alertError("Pembayaran gagal");
+            },
+            onClose: function () {
+     
+            },
+          });
+        } else {
+          // Fallback ke redirect URL jika Snap tidak tersedia
+          window.location.href = redirectUrl;
+        }
+      } else {
+        await alertError("Barang gagal di checkout");
       }
     } catch (error) {
       // Ambil pesan error dari response backend
@@ -58,6 +85,27 @@ const Checkout = () => {
   useEffect(() => {
     if (!user) return;
     fetchCart();
+
+    // Cek apakah script sudah ada agar tidak dimuat duplikat
+    const existingScript = document.getElementById("midtrans-snap");
+    if (existingScript) return;
+
+    const midtransScriptUrl = "https://app.sandbox.midtrans.com/snap/snap.js";
+    const midtransClientKey = import.meta.env.VITE_MIDTRANS_CLIENT_KEY;
+
+    let scriptTag = document.createElement("script");
+    scriptTag.src = midtransScriptUrl;
+    scriptTag.id = "midtrans-snap"; // Tambahkan ID agar bisa dicek
+    scriptTag.setAttribute("data-client-key", midtransClientKey);
+
+    document.body.appendChild(scriptTag);
+
+    return () => {
+      const script = document.getElementById("midtrans-snap");
+      if (script) {
+        document.body.removeChild(script);
+      }
+    };
   }, [user]);
 
   return (
