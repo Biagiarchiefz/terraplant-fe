@@ -61,7 +61,7 @@ function App() {
           </Route>
 
           {/* ADMIN ROUTE */}
-          <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedRoute role="admin" />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="users" element={<AdminUserList />} />

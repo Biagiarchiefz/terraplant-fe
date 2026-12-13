@@ -1,8 +1,12 @@
 import axios from "axios";
 
 const api = axios.create({
-  // diisi lewat VITE_API_URL (.env lokal / pengaturan Vercel)
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8001/api",
+  // VITE_API_URL kalau diisi; kalau tidak, backend online untuk build produksi
+  baseURL:
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.PROD
+      ? "https://terraplant-be.vercel.app/api"
+      : "http://localhost:8001/api"),
 });
 
 // interceptoprs setiap request jadi semua request bakal bawa token

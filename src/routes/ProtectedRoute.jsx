@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import useAuthStore from "../store/useAuthStore";
 
-const ProtectedRoute = () => {
+const ProtectedRoute = ({ role }) => {
   const { user, isLoading } = useAuthStore();
   const location = useLocation();
 
@@ -17,6 +17,11 @@ const ProtectedRoute = () => {
   // belum login
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  // halaman khusus role tertentu
+  if (role && user.role !== role) {
+    return <Navigate to="/" replace />;
   }
 
   // sudah login
